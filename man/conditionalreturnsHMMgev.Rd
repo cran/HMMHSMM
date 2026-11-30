@@ -9,31 +9,39 @@ Bootstrap confidence intervals are included. Return levels are aggregated over u
 conditionalreturnsHMMgev(x, HMM, return_periods = c(50, 100, 200, 500),
                          varcov = NULL, B = 10000, level = 0.95,
                          time_structure = NULL,
-                         plot_title = "Return Levels Over Time",
+                         plot_title = "Return Levels Over Time", ylab = NULL,
                          save_plot = FALSE, filename = NULL,
                          width = 12, height = 8, dpi = 300,
                          verbose = TRUE)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
 
-\item{HMM}{A fitted HMM object (output from \code{\link{findmleHMM}}),
-with state-dependent GEV parameters \code{loc}, \code{scale}, \code{shape}, and estimated transition probabilities.}
+\item{HMM}{An object of class \code{"HMMHSMM_HMM"}, as returned by
+  \code{\link{findmleHMM}} or \code{\link{findmleHMMnostarting}}, fitted
+  with \code{obsdist = "gev"}. This function is specific to the GEV
+  distribution; it checks for the presence of \code{loc}, \code{scale},
+  and \code{shape} in \code{HMM$estimate} and raises an error if they are
+  missing.}
 
-\item{return_periods}{Numeric vector. Return periods (in years) for which conditional return levels are computed. Default is \code{c(50, 100, 200, 500)}.}
+\item{return_periods}{Numeric vector of positive values. Return periods (in years) for which conditional return levels are computed. Default is \code{c(50, 100, 200, 500)}. Each return period is converted to a per-observation exceedance probability using the number of observations per year (see \code{time_structure}).}
 
 \item{varcov}{Optional variance–covariance matrix of parameter estimates.
 If \code{NULL}, computed internally via \code{\link{HMMVarianceMatrix}} with \code{obsdist = "gev"}.}
 
-\item{B}{Integer. Number of bootstrap replicates used for confidence intervals. Default is 10000.}
+\item{B}{Integer. Number of bootstrap replicates used for confidence intervals, a positive integer. Default is 10000.}
 
-\item{level}{Numeric between 0 and 1. Confidence level for intervals. Default is 0.95.}
+\item{level}{Numeric between 0 and 1 (exclusive). Confidence level for intervals. Default is 0.95.}
 
 \item{time_structure}{Optional list describing the time scale.
 Includes \code{unit}, \code{observations_per_unit}, and optionally \code{start_point}, \code{end_point}.
-Supported units: "year", "day", "hour", "week", "month", or \code{"custom"} with \code{conversion_factor} and \code{unit_name}.}
+Supported units: "year", "day", "hour", "week", "month", or \code{"custom"} with \code{conversion_factor} and \code{unit_name}.
+If \code{unit = "year"}, \code{observations_per_unit} is taken as the number of observations per year (for example 365.25 for daily data or 52.18 for weekly data) and is used to convert return periods into exceedance probabilities. For any other unit, or if \code{time_structure} is \code{NULL}, the data are assumed to be weekly maxima (365.25/7 observations per year).
+The time axis runs from \code{start_point} to \code{end_point}. If only one of them is given the other is derived from the number of observations and \code{observations_per_unit}; if neither is given the axis starts at 0.}
 
 \item{plot_title}{Character string. Title for the plot. Default is "Return Levels Over Time".}
+
+\item{ylab}{Character string. Label for the y-axis. Default is \code{NULL}, which gives "Return level"; supply the units of your data, for example \code{"Return level (nT/min)"}.}
 
 \item{save_plot}{Logical. If \code{TRUE}, the plot is saved to file. Default is \code{FALSE}.}
 
@@ -61,6 +69,7 @@ A time-series plot is also produced, showing aggregated conditional return level
 For each state, the conditional return level for a given return period is computed from the fitted GEV parameters.
 Uncertainty is estimated by parametric bootstrap using draws from a multivariate normal approximation of parameter estimates.
 Observation-level return levels are aggregated over time periods defined by \code{time_structure} (e.g., years, weeks, months).
+The number of observations per year used to convert return periods into per-observation exceedance probabilities is taken from \code{time_structure} when \code{unit = "year"}; otherwise weekly data are assumed.
 }
 \examples{
 set.seed(123)
@@ -100,7 +109,3 @@ result <- conditionalreturnsHMMgev(x = sim$x, HMM = HMM_fit,
 \code{\link{HMMVarianceMatrix}}, for variance–covariance estimation.
 }
 \author{Aimee Cody}
-
-
-
-

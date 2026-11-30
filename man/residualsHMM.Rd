@@ -9,13 +9,18 @@ Generates quantile-quantile and autocorrelation plots for assessing model fit.
 residualsHMM(x, HMM, obsdist, lag.max = 50, verbose = TRUE)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
-\item{HMM}{A fitted HMM object (typically the output from \code{\link{findmleHMM}}),
-containing estimated transition probabilities \code{Pi}, initial probabilities \code{delta},
-and state-dependent observation parameters.}
-\item{obsdist}{Character string. Observation distribution. Supported distributions include:
-"norm", "pois", "weibull", "zip", "nbinom", "zinb", "exp", "gamma", "lnorm", "gev", "ZInormal", "ZIgamma".}
-\item{lag.max}{Integer. Maximum lag for autocorrelation function (ACF) computation. Default is 50.}
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
+\item{HMM}{An object of class \code{"HMMHSMM_HMM"}, as returned by
+  \code{\link{findmleHMM}} or \code{\link{findmleHMMnostarting}}.}
+\item{obsdist}{Character string naming the observation distribution used
+  to fit \code{HMM}. Any distribution registered via
+  \code{\link{register_obsdist}} is accepted, provided it was registered
+  with a \code{pfun} (cumulative distribution function) -- required for
+  computing these residuals. All fifteen default distributions have one
+  registered: \code{"norm"}, \code{"pois"}, \code{"weibull"}, \code{"zip"},
+  \code{"nbinom"}, \code{"zinb"}, \code{"exp"}, \code{"gamma"},
+  \code{"lnorm"}, \code{"gev"}, \code{"ZInormal"}, \code{"ZIgamma"}, \code{"t"}, \code{"logis"}, \code{"bern"}.}
+\item{lag.max}{Integer. Maximum lag for autocorrelation function (ACF) computation, a positive integer. Default is 50.}
 \item{verbose}{Logical. If \code{TRUE}, prints proportion of residuals outside 95\% interval. Default is \code{TRUE}.}
 }
 \value{
@@ -64,6 +69,7 @@ result_silent <- residualsHMM(x = sim_data$x, HMM = HMM_fit, obsdist = "pois",
 \code{\link{findmleHMM}}, for fitting HMMs.
 \code{\link{generateHMM}}, for simulating HMM data.
 \code{\link{residualsHSMM}}, for residual analysis of hidden semi-Markov models.
+\code{\link{register_obsdist}}, for adding custom observation distributions
+(including a \code{pfun}, needed for this function).
 }
 \author{Aimee Cody}
-

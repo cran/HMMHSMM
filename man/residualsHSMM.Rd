@@ -10,23 +10,44 @@ residualsHSMM(x, HSMM, obsdist, dwelldist, M = NA, lag.max = 50, nsim = 100,
               use.theoretical.acf = FALSE, verbose = TRUE, seed = NULL)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
-\item{HSMM}{A fitted HSMM object (typically the output from \code{\link{findmleHSMM}}),
-containing estimated transition probabilities \code{Pi}, initial probabilities \code{delta},
-state-dependent observation parameters \code{observationparameters}, and dwell-time parameters \code{dwellparameters}.}
-\item{obsdist}{Character string. Observation distribution. Supported distributions include:
-"norm", "pois", "weibull", "zip", "nbinom", "zinb", "exp", "gamma", "lnorm", "gev", "ZInormal", "ZIgamma".}
-\item{dwelldist}{Character string. Dwell-time distribution. Supported distributions: "pois", "nbinom", "geom", "betabinom".}
-\item{M}{Integer. Maximum dwell time to consider for semi-Markov states. Defaults to \code{min(1000, length(x))} if \code{NA}.}
-\item{lag.max}{Integer. Maximum lag for autocorrelation function (ACF) computation. Default is 50.}
-\item{nsim}{Integer. Number of simulated datasets to generate for constructing the residual envelope. Default is 100.}
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
+\item{HSMM}{An object of class \code{"HMMHSMM_HSMM"}, as returned by
+  \code{\link{findmleHSMM}} or \code{\link{findmleHSMMnostarting}}.}
+\item{obsdist}{Character string naming the observation distribution used
+  to fit \code{HSMM}. Any distribution registered via
+  \code{\link{register_obsdist}} is accepted, provided it was registered
+  with a \code{pfun} (cumulative distribution function) -- required for
+  computing these residuals. All fifteen default distributions have one
+  registered: \code{"norm"}, \code{"pois"}, \code{"weibull"}, \code{"zip"},
+  \code{"nbinom"}, \code{"zinb"}, \code{"exp"}, \code{"gamma"},
+  \code{"lnorm"}, \code{"gev"}, \code{"ZInormal"}, \code{"ZIgamma"}, \code{"t"}, \code{"logis"}, \code{"bern"}.}
+\item{dwelldist}{Character string naming the dwell-time distribution used
+  to fit \code{HSMM}. Any distribution registered via
+  \code{\link{register_dwelldist}} is accepted; call
+  \code{\link{list_dwelldists}} to see everything currently available.
+  Five distributions are registered by default: \code{"pois"},
+  \code{"nbinom"}, \code{"geom"}, \code{"gamma"}, \code{"logarithmic"}.}
+\item{M}{Integer. Maximum dwell time to consider for semi-Markov states, or \code{NA}. Defaults to \code{min(1000, length(x))} if \code{NA}.}
+\item{lag.max}{Integer. Maximum lag for autocorrelation function (ACF) computation, a positive integer. Default is 50.}
+\item{nsim}{Integer. Number of simulated datasets to generate for constructing the residual envelope, a positive integer. Default is 100.}
 \item{use.theoretical.acf}{Logical. If \code{TRUE}, uses theoretical 95\% ACF bands for white noise instead of simulation-based envelope. Default is \code{FALSE}.}
 \item{verbose}{Logical. If \code{TRUE}, prints progress messages during simulation and diagnostic summaries. Default is \code{TRUE}.}
 \item{seed}{Integer or \code{NULL}. Random seed for reproducibility. Default is \code{NULL}.}
 }
 \value{
-The function generates QQ and ACF plots and prints messages about residuals outside the 95\% envelope.
-An invisible list is also returned containing diagnostic information.
+Invisibly returns a list containing:
+\item{residuals}{Vector of ordinary residuals for the observed data.}
+\item{qq_envelope}{List containing median, lower, and upper simulation-based quantiles for the QQ plot envelope.}
+\item{acf_values}{ACF object containing autocorrelation values for the observed residuals.}
+\item{acf_envelope}{List containing lower and upper bounds for the ACF plot envelope (simulation-based, or theoretical if \code{use.theoretical.acf = TRUE}).}
+\item{proportion_outside}{Numeric value indicating the proportion of residuals outside the simulation-based 95\% QQ envelope.}
+\item{n_successful_sims}{Integer. The number of the \code{nsim} requested simulations that successfully produced residuals.}
+
+The function also produces diagnostic plots:
+\itemize{
+\item A QQ plot of ordinary residuals against a simulation-based envelope, rather than a fixed theoretical distribution.
+\item An ACF plot of the ordinary residuals with a simulation-based or theoretical envelope.
+}
 }
 \details{
 The function computes probability integral transform (PIT) residuals for HSMM observations
@@ -69,5 +90,7 @@ residualsHSMM(x = sim$x, HSMM = HSMM_true,
 \code{\link{findmleHSMM}}, for estimating HSMM parameters from data.
 \code{\link{generateHSMM}}, for simulating HSMM data.
 \code{\link{residualsHMM}}, for residual analysis of hidden Markov models.
+\code{\link{register_obsdist}} and \code{\link{register_dwelldist}}, for
+adding custom distributions.
 }
 \author{Aimee Cody}

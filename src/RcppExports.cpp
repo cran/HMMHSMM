@@ -11,8 +11,8 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // backwards
-List backwards(NumericMatrix transProb, NumericVector initDist, NumericMatrix obsProb, NumericMatrix durProb, NumericMatrix survProb, IntegerVector seqLen, int numStates, IntegerVector maxDur, NumericMatrix backwardProb, NumericVector normConst, NumericVector eta, NumericVector forwardVars, NumericVector stateProb, NumericVector xi, int numSeq, int totalLen, NumericVector backwardVars);
-RcppExport SEXP _HMMHSMM_backwards(SEXP transProbSEXP, SEXP initDistSEXP, SEXP obsProbSEXP, SEXP durProbSEXP, SEXP survProbSEXP, SEXP seqLenSEXP, SEXP numStatesSEXP, SEXP maxDurSEXP, SEXP backwardProbSEXP, SEXP normConstSEXP, SEXP etaSEXP, SEXP forwardVarsSEXP, SEXP stateProbSEXP, SEXP xiSEXP, SEXP numSeqSEXP, SEXP totalLenSEXP, SEXP backwardVarsSEXP) {
+List backwards(NumericMatrix transProb, NumericVector initDist, NumericMatrix obsProb, NumericMatrix durProb, NumericMatrix survProb, IntegerVector seqLen, int numStates, IntegerVector maxDur, NumericMatrix backwardProb, NumericVector normConst, NumericVector eta, NumericVector forwardVars, NumericVector stateProb, NumericVector xi, int totalLen, NumericVector backwardVars);
+RcppExport SEXP _HMMHSMM_backwards(SEXP transProbSEXP, SEXP initDistSEXP, SEXP obsProbSEXP, SEXP durProbSEXP, SEXP survProbSEXP, SEXP seqLenSEXP, SEXP numStatesSEXP, SEXP maxDurSEXP, SEXP backwardProbSEXP, SEXP normConstSEXP, SEXP etaSEXP, SEXP forwardVarsSEXP, SEXP stateProbSEXP, SEXP xiSEXP, SEXP totalLenSEXP, SEXP backwardVarsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -30,10 +30,9 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type forwardVars(forwardVarsSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type stateProb(stateProbSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type xi(xiSEXP);
-    Rcpp::traits::input_parameter< int >::type numSeq(numSeqSEXP);
     Rcpp::traits::input_parameter< int >::type totalLen(totalLenSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type backwardVars(backwardVarsSEXP);
-    rcpp_result_gen = Rcpp::wrap(backwards(transProb, initDist, obsProb, durProb, survProb, seqLen, numStates, maxDur, backwardProb, normConst, eta, forwardVars, stateProb, xi, numSeq, totalLen, backwardVars));
+    rcpp_result_gen = Rcpp::wrap(backwards(transProb, initDist, obsProb, durProb, survProb, seqLen, numStates, maxDur, backwardProb, normConst, eta, forwardVars, stateProb, xi, totalLen, backwardVars));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -60,7 +59,7 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_HMMHSMM_backwards", (DL_FUNC) &_HMMHSMM_backwards, 17},
+    {"_HMMHSMM_backwards", (DL_FUNC) &_HMMHSMM_backwards, 16},
     {"_HMMHSMM_viterbi", (DL_FUNC) &_HMMHSMM_viterbi, 12},
     {NULL, NULL, 0}
 };

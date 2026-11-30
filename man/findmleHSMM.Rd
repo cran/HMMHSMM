@@ -10,43 +10,69 @@ findmleHSMM(x, J, M = NA, obsdist, dwelldist, obspar, dwellpar,
             verbose = TRUE, seed = NULL)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
 
 \item{J}{Integer. The number of hidden states in the model. Must be greater than 1.}
 
 \item{M}{Integer. Maximum dwell time to consider for semi-Markov states. Defaults to \code{min(length(x), 1000)} if \code{NA}.}
 
-\item{obsdist}{Character string. Observation distribution. Supported distributions: "norm", "pois", "weibull", "zip", "nbinom", "zinb", "exp", "gamma", "lnorm", "gev", "ZInormal", "ZIgamma".}
+\item{obsdist}{Character string naming the observation distribution to use.
+  Any distribution registered via \code{\link{register_obsdist}} is
+  accepted; call \code{\link{list_obsdists}} to see everything currently
+  available. Fifteen distributions are registered by default: \code{"norm"},
+  \code{"pois"}, \code{"weibull"}, \code{"zip"}, \code{"nbinom"},
+  \code{"zinb"}, \code{"exp"}, \code{"gamma"}, \code{"lnorm"}, \code{"gev"},
+  \code{"ZInormal"}, \code{"ZIgamma"}, \code{"t"}, \code{"logis"}, \code{"bern"}.}
 
-\item{dwelldist}{Character string. Dwell-time distribution. Supported distributions: "pois", "nbinom", "betabinom", "geom".}
+\item{dwelldist}{Character string naming the dwell-time distribution to
+  use. Any distribution registered via \code{\link{register_dwelldist}} is
+  accepted; call \code{\link{list_dwelldists}} to see everything currently
+  available. Five distributions are registered by default: \code{"pois"},
+  \code{"nbinom"}, \code{"geom"}, \code{"gamma"}, \code{"logarithmic"}.}
 
-\item{obspar}{List. Parameters for the observation distribution. Each parameter must be a vector of length \code{J}, with values for each state. Required parameters:
+\item{obspar}{List. Parameters for the observation distribution. Each
+  parameter must be a vector of length \code{J}, with values for each
+  state. Required parameters depend on \code{obsdist}; for any registered
+  distribution these can be found via
+  \code{names(get_obsdist(obsdist)$params)}. For the fifteen built-in
+  distributions:
   \itemize{
     \item \code{norm}: \code{mean}, \code{sd}
     \item \code{pois}: \code{lambda}
-    \item \code{weibull}: \code{shape}, \code{scale}
+    \item \code{weibull}: \code{scale}, \code{shape}
     \item \code{zip}: \code{lambda}, \code{pi}
     \item \code{nbinom}: \code{size}, \code{mu}
-    \item \code{zinb}: \code{size}, \code{mu}, \code{pi}
+    \item \code{zinb}: \code{size}, \code{pi}, \code{mu}
     \item \code{exp}: \code{rate}
     \item \code{gamma}: \code{shape}, \code{rate}
     \item \code{lnorm}: \code{meanlog}, \code{sdlog}
     \item \code{gev}: \code{loc}, \code{scale}, \code{shape}
-    \item \code{ZInormal}: \code{mean}, \code{sd}, \code{pi}
-    \item \code{ZIgamma}: \code{shape}, \code{rate}, \code{pi}
+    \item \code{ZInormal}: \code{mean}, \code{pi}, \code{sd}
+    \item \code{ZIgamma}: \code{shape}, \code{pi}, \code{rate}
+    \item \code{t}: \code{mu}, \code{sigma}, \code{df}
+    \item \code{logis}: \code{location}, \code{scale}
+    \item \code{bern}: \code{prob}
   }
 }
 
-\item{dwellpar}{List. Parameters for the dwell-time distribution. Each parameter must be a vector of length \code{J}, with values for each state. Required parameters:
+\item{dwellpar}{List. Parameters for the dwell-time distribution. Each
+  parameter must be a vector of length \code{J}, with values for each
+  state. Required parameters depend on \code{dwelldist}; for any
+  registered distribution these can be found via
+  \code{names(get_dwelldist(dwelldist)$params)}. For the five built-in
+  dwell distributions:
   \itemize{
     \item \code{pois}: \code{lambda}
     \item \code{nbinom}: \code{size}, \code{mu}
-    \item \code{betabinom}: \code{size}, \code{prob}
     \item \code{geom}: \code{prob}
+    \item \code{gamma}: \code{shape}, \code{rate}
+    \item \code{logarithmic}: \code{prob}
   }
+  A \code{shift} component is also used internally (see \code{shift}
+  below); it does not need to be supplied unless \code{shift = TRUE}.
 }
 
-\item{Pi}{Matrix. The \code{J x J} transition probability matrix between states. Rows must sum to 1.}
+\item{Pi}{Matrix. The \code{J x J} transition probability matrix between states. Rows must sum to 1, and the diagonal must be zero because staying in a state is modelled by the dwell-time distribution.}
 
 \item{delta}{Numeric vector of length \code{J}. Initial state distribution. If \code{NULL}, the stationary distribution of \code{Pi} is used.}
 
@@ -61,7 +87,9 @@ findmleHSMM(x, J, M = NA, obsdist, dwelldist, obspar, dwellpar,
 \item{seed}{Integer or \code{NULL}. Random seed for reproducibility. Default is \code{NULL}.}
 }
 \value{
-A list containing:
+An object of class \code{"HMMHSMM_HSMM"}, which has \code{print}, \code{summary},
+\code{logLik}, \code{coef}, and \code{nobs} methods; \code{AIC()} and
+\code{BIC()} also work directly on it. Underneath, it is a list containing:
 \item{loglikelihoods}{Numeric vector of log-likelihood values across iterations.}
 \item{AIC}{Akaike Information Criteria for the fitted model.}
 \item{BIC}{Bayesian Information Criteria for the fitted model.}
@@ -69,6 +97,14 @@ A list containing:
 \item{Pi}{Matrix. Estimated \code{J x J} transition probability matrix.}
 \item{dwellparameters}{List. Estimated dwell-time distribution parameters.}
 \item{observationparameters}{List. Estimated observation distribution parameters.}
+\item{obsdist}{The observation distribution used, as supplied.}
+\item{dwelldist}{The dwell-time distribution used, as supplied.}
+\item{J}{The number of states, as supplied.}
+\item{n}{The number of observations in \code{x}.}
+\item{shift}{The \code{shift} setting used, as supplied.}
+\item{M}{The maximum dwell time used.}
+\item{converged}{Logical. Whether the EM algorithm converged before \code{maxiter} was reached.}
+\item{call}{The matched call used to produce this fit.}
 }
 \details{
 This function fits a Hidden Semi-Markov Model to a sequence of observations using an EM algorithm. At each iteration, the algorithm:
@@ -79,9 +115,15 @@ This function fits a Hidden Semi-Markov Model to a sequence of observations usin
   \item Re-estimates observation and dwell-time parameters
 }
 
-Supported observation distributions include normal, Poisson, Weibull, zero-inflated Poisson (ZIP), negative binomial, zero-inflated negative binomial (ZINB), exponential, gamma, log-normal, generalized extreme value (GEV), zero-inflated normal, and zero-inflated gamma.
-
-Supported dwell-time distributions include Poisson, negative binomial, beta-binomial, and geometric.
+Observation and dwell-time distributions are looked up in internal
+registries rather than hard-coded; the distributions listed under
+\code{obsdist} and \code{dwelldist} above are registered when the package
+loads, and \code{\link{register_obsdist}}/\code{\link{register_dwelldist}}
+can add further distributions (built-in or user-defined) without modifying
+package code. Fitting a custom dwell distribution requires it to be
+registered with a \code{reest_fun} (see \code{\link{register_dwelldist}});
+custom observation distributions without a \code{reest_fun} fall back to a
+generic numerical M-step automatically.
 
 When \code{verbose = TRUE}, the function displays log-likelihood values at each iteration and reports whether convergence was achieved.
 }
@@ -110,6 +152,7 @@ fit <- findmleHSMM(x = sim$x, J = J, M = 100,
                    obspar = obspar, dwellpar = dwellpar,
                    Pi = Pi)
 
+fit
 fit$observationparameters
 fit$dwellparameters
 fit$Pi
@@ -125,11 +168,9 @@ fit_silent <- findmleHSMM(x = sim$x, J = J, M = 100,
 \seealso{
 \code{\link{findmleHMM}} for Hidden Markov Model estimation.
 \code{\link{generateHSMM}} for simulating HSMM data.
+\code{\link{register_obsdist}} and \code{\link{register_dwelldist}} for
+adding custom distributions.
 }
 \author{
 Aimee Cody
 }
-
-
-
-

@@ -9,26 +9,42 @@ using a fitted Hidden Semi-Markov Model (HSMM).
 localdecodeHSMM(x, M = NA, HSMM, obsdist, dwelldist)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
 
 \item{M}{Integer. Maximum dwell time to consider for semi-Markov states. Defaults to \code{min(length(x), 1000)} if \code{NA}.}
 
-\item{HSMM}{A list containing estimated HSMM parameters, including \code{observationparameters}, \code{dwellparameters}, \code{Pi}, and \code{delta}. Typically returned by \code{\link{findmleHSMM}}.}
+\item{HSMM}{An object of class \code{"HMMHSMM_HSMM"}, as returned by
+  \code{\link{findmleHSMM}} or \code{\link{findmleHSMMnostarting}}.}
 
-\item{obsdist}{Character string. Observation distribution. Supported distributions: "norm", "pois", "weibull", "zip", "nbinom", "zinb", "exp", "gamma", "lnorm", "gev", "ZInormal", "ZIgamma".}
+\item{obsdist}{Character string naming the observation distribution used
+  to fit \code{HSMM}. Any distribution registered via
+  \code{\link{register_obsdist}} is accepted; call
+  \code{\link{list_obsdists}} to see everything currently available.
+  Fifteen distributions are registered by default: \code{"norm"},
+  \code{"pois"}, \code{"weibull"}, \code{"zip"}, \code{"nbinom"},
+  \code{"zinb"}, \code{"exp"}, \code{"gamma"}, \code{"lnorm"}, \code{"gev"},
+  \code{"ZInormal"}, \code{"ZIgamma"}, \code{"t"}, \code{"logis"}, \code{"bern"}.}
 
-\item{dwelldist}{Character string. Dwell-time distribution. Supported distributions: "pois", "nbinom", "betabinom".}
+\item{dwelldist}{Character string naming the dwell-time distribution used
+  to fit \code{HSMM}. Any distribution registered via
+  \code{\link{register_dwelldist}} is accepted; call
+  \code{\link{list_dwelldists}} to see everything currently available.
+  Five distributions are registered by default: \code{"pois"},
+  \code{"nbinom"}, \code{"geom"}, \code{"gamma"}, \code{"logarithmic"}.}
 
 }
 \value{
-\item{states}{Numeric vector. The most likely hidden state at each observation, computed via local decoding.}
+A numeric vector of length \code{length(x)}, giving the most likely hidden state at each observation, computed via local decoding.
 }
 \details{
 This function uses the forward-backward algorithm for HSMMs to compute local
 state probabilities and returns the most probable state at each time point.
-It supports a wide range of observation distributions and dwell-time distributions.
-The user can supply a maximum dwell-time truncation parameter \code{M} and
-optionally use a shift parameter for dwell times.
+It supports any observation and dwell-time distribution registered via
+\code{\link{register_obsdist}}/\code{\link{register_dwelldist}}. The user can
+supply a maximum dwell-time truncation parameter \code{M}; dwell-time shift
+values are taken directly from \code{HSMM$dwellparameters$shift} (however
+\code{HSMM} was originally fit) and are not separately configurable through
+this function.
 }
 \examples{
 J <- 3
@@ -68,6 +84,7 @@ decoded
 \code{\link{generateHSMM}}, for simulating HSMM data.
 \code{\link{localdecodeHMM}}, for local decoding of a hidden Markov model.
 \code{\link{globaldecodeHSMM}}, for finding the most likely sequence of states using global decoding.
+\code{\link{register_obsdist}} and \code{\link{register_dwelldist}}, for
+adding custom distributions.
 }
 \author{Aimee Cody}
-

@@ -6,18 +6,30 @@ Computes bootstrap confidence intervals for the parameters of a fitted Hidden Ma
 }
 \usage{
 confintHMM(x, HMM, obsdist, level = 0.95, B = 100, EM = FALSE,
-           verbose = TRUE, seed = NULL, ...)
+           verbose = TRUE, seed = NULL, num.workers = NULL, ...)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
-\item{HMM}{A list containing estimated HMM parameters, typically returned by \code{\link{findmleHMM}}. Must include \code{estimate$Pi}, \code{estimate$delta}, and state-dependent observation parameters.}
-\item{obsdist}{Character string. Observation distribution. Supported distributions:
-"norm", "pois", "weibull", "zip", "nbinom", "zinb", "exp", "gamma", "lnorm", "gev", "ZInormal", "ZIgamma".}
-\item{level}{Numeric. Confidence level for the intervals. Default is \code{0.95}.}
-\item{B}{Integer. Number of bootstrap replicates to perform. Default is \code{100}.}
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
+\item{HMM}{An object of class \code{"HMMHSMM_HMM"}, as returned by
+  \code{\link{findmleHMM}} or \code{\link{findmleHMMnostarting}}.}
+\item{obsdist}{Character string naming the observation distribution used
+  to fit \code{HMM}. Any distribution registered via
+  \code{\link{register_obsdist}} is accepted; call
+  \code{\link{list_obsdists}} to see everything currently available.
+  Fifteen distributions are registered by default: \code{"norm"},
+  \code{"pois"}, \code{"weibull"}, \code{"zip"}, \code{"nbinom"},
+  \code{"zinb"}, \code{"exp"}, \code{"gamma"}, \code{"lnorm"}, \code{"gev"},
+  \code{"ZInormal"}, \code{"ZIgamma"}, \code{"t"}, \code{"logis"}, \code{"bern"}.}
+\item{level}{Numeric. Confidence level for the intervals, strictly between 0 and 1. Default is \code{0.95}.}
+\item{B}{Integer. Number of bootstrap replicates to perform, a positive integer. Default is \code{100}.}
 \item{EM}{Logical. Whether to use the EM algorithm during refitting. Default is \code{FALSE}.}
 \item{verbose}{Logical. If \code{TRUE}, progress messages are printed to the console. Default is \code{TRUE}.}
 \item{seed}{Integer or \code{NULL}. Random seed for reproducibility. Default is \code{NULL}.}
+\item{num.workers}{Integer. Number of parallel worker processes to use,
+      passed to \code{future::plan(multisession, workers = num.workers)}.
+      If not specified, inferred as one less than the number of available
+      cores, but never less than 1 (so a single-core machine still uses
+      one worker rather than failing).}
 \item{...}{Any other parameters that may need to be passed to \code{\link{findmleHMM}}, for example \code{tol} or \code{maxiter}.}
 }
 \value{
@@ -36,7 +48,9 @@ A list with three elements:
 }
 \details{
 The function uses a parametric bootstrap procedure. Data are simulated from the fitted HMM using \code{\link{generateHMM}}, and parameters are re-estimated with \code{\link{findmleHMM}}. Confidence intervals are then obtained from the empirical quantiles of the bootstrap replicates.
-When \code{verbose = TRUE}, the function reports progress. The function will stop if too many failed bootstrap attempts occur.
+When \code{verbose = TRUE}, the function reports progress. If every bootstrap
+replicate fails to converge, the function raises an error rather than
+returning an unusable result.
 }
 \examples{
 J <- 2
@@ -59,5 +73,6 @@ ci_silent <- confintHMM(x = sim_data$x, HMM = HMM_fit, obsdist = "pois",
 \code{\link{findmleHMM}}, for estimating HMM parameters from data.
 \code{\link{generateHMM}}, for simulating HMM data.
 \code{\link{confintHSMM}}, computing bootstrapped confidence intervals for a hidden semi-Markov model.
+\code{\link{register_obsdist}}, for adding custom observation distributions.
 }
 \author{Aimee Cody}

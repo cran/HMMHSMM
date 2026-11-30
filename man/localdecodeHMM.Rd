@@ -9,11 +9,19 @@ using a fitted Hidden Markov Model (HMM) object via the forward-backward algorit
 localdecodeHMM(x, HMM, obsdist)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
 
-\item{HMM}{List. A fitted HMM object, typically returned by \code{\link{findmleHMM}}. Must contain estimated parameters \code{delta} and \code{Pi}, as well as state-dependent observation parameters.}
+\item{HMM}{An object of class \code{"HMMHSMM_HMM"}, as returned by
+  \code{\link{findmleHMM}} or \code{\link{findmleHMMnostarting}}.}
 
-\item{obsdist}{Character string. The observation distribution used in the fitted HMM. Supported distributions: "norm", "pois", "weibull", "zip", "nbinom", "zinb", "exp", "gamma", "lnorm", "gev", "ZInormal", "ZIgamma".}
+\item{obsdist}{Character string naming the observation distribution used
+  to fit \code{HMM}. Any distribution registered via
+  \code{\link{register_obsdist}} is accepted; call
+  \code{\link{list_obsdists}} to see everything currently available.
+  Fifteen distributions are registered by default: \code{"norm"},
+  \code{"pois"}, \code{"weibull"}, \code{"zip"}, \code{"nbinom"},
+  \code{"zinb"}, \code{"exp"}, \code{"gamma"}, \code{"lnorm"}, \code{"gev"},
+  \code{"ZInormal"}, \code{"ZIgamma"}, \code{"t"}, \code{"logis"}, \code{"bern"}.}
 }
 \value{
 Numeric vector of length \code{length(x)}, containing the most likely hidden state at each observation, computed via local decoding using the forward-backward algorithm.
@@ -21,11 +29,14 @@ Numeric vector of length \code{length(x)}, containing the most likely hidden sta
 \details{
 This function uses the forward-backward algorithm to compute local state probabilities
 from a fitted Hidden Markov Model (HMM). The most probable state at each observation
-is returned. Initial state probabilities are derived from the stationary distribution
-of the transition matrix \code{Pi} if not explicitly provided.
+is returned. The initial state distribution is taken to be the stationary distribution
+of the fitted transition matrix \code{Pi}.
 
-Supported observation distributions include normal, Poisson, Weibull, zero-inflated Poisson (ZIP),
-negative binomial, zero-inflated negative binomial (ZINB), exponential, gamma, log-normal, generalized extreme value (GEV), zero-inflated normal, and zero-inflated gamma.
+Observation distributions are looked up in an internal registry rather than
+hard-coded; the fifteen distributions listed under \code{obsdist} above are
+registered when the package loads, and \code{\link{register_obsdist}} can add
+further distributions (built-in or user-defined) without modifying package
+code.
 }
 \examples{
 # Example with 3 states, normal observations
@@ -59,6 +70,6 @@ decoded_states
 \code{\link{generateHMM}}, for simulating HMM data.
 \code{\link{localdecodeHSMM}}, for local decoding of Hidden Semi-Markov Models.
 \code{\link{globaldecodeHMM}}, for global decoding in HMMs.
+\code{\link{register_obsdist}}, for adding custom observation distributions.
 }
 \author{Aimee Cody}
-

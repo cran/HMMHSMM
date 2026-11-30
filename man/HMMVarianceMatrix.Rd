@@ -12,12 +12,18 @@ HMMVarianceMatrix(x, HMM, obsdist, h = 1e-5, method = "central",
                   verbose = TRUE)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
-\item{HMM}{A fitted HMM object (typically the output from \code{\link{findmleHMM}}),
-containing estimated parameters \code{Pi}, \code{delta}, and observation parameters.}
-\item{obsdist}{Character string. Observation distribution. Supported distributions:
-"norm", "pois", "weibull", "nbinom", "exp", "gamma", "lnorm", "gev", "ZInormal", "ZIgamma".}
-\item{h}{Numeric. Step size for finite-difference approximation of the Hessian.
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
+\item{HMM}{An object of class \code{"HMMHSMM_HMM"}, as returned by
+  \code{\link{findmleHMM}} or \code{\link{findmleHMMnostarting}}.}
+\item{obsdist}{Character string naming the observation distribution used
+  to fit \code{HMM}. Any distribution registered via
+  \code{\link{register_obsdist}} is accepted; call
+  \code{\link{list_obsdists}} to see everything currently available.
+  Fifteen distributions are registered by default: \code{"norm"},
+  \code{"pois"}, \code{"weibull"}, \code{"zip"}, \code{"nbinom"},
+  \code{"zinb"}, \code{"exp"}, \code{"gamma"}, \code{"lnorm"}, \code{"gev"},
+  \code{"ZInormal"}, \code{"ZIgamma"}, \code{"t"}, \code{"logis"}, \code{"bern"}.}
+\item{h}{Numeric. Step size for finite-difference approximation of the Hessian, a positive number.
 Default is \code{1e-5}.}
 \item{method}{Character string. Method for numerical Hessian computation.
 Options are \code{"central"} (default, central differences) or \code{"forward"} (forward differences).}
@@ -25,9 +31,7 @@ Options are \code{"central"} (default, central differences) or \code{"forward"} 
 Set to \code{FALSE} to suppress informational output.}
 }
 \value{
-A variance-covariance matrix of the HMM parameter estimates, computed as the
-inverse of the observed information matrix (negative Hessian of the log-likelihood),
-adjusted to be positive-definite.
+A square numeric matrix giving the approximate variance-covariance matrix of the state-dependent observation parameters only; the transition probabilities are not included. It has \eqn{J p} rows and columns, where \eqn{J} is the number of states and \eqn{p} is the number of parameters of \code{obsdist}, ordered parameter by parameter (all \eqn{J} values of the first registered parameter, then the second, and so on). Parameters are on the unconstrained (working) scale used for optimisation: a parameter registered as \code{"log"} (for example a scale or standard deviation) appears as its logarithm, and one registered as \code{"logit"} as its logit; \code{"identity"} parameters are unchanged. For \code{obsdist = "gev"} the observation parameters are therefore \code{loc}, \code{log(scale)}, \code{shape}. The matrix is the inverse of the observed information (the negative Hessian of the log-likelihood), adjusted to be positive-definite.
 }
 \details{
 This function is a wrapper around \code{\link{HSMMVarianceMatrix}}, treating an HMM
@@ -59,6 +63,6 @@ vcov_matrix
 \code{\link{HSMMVarianceMatrix}}, for the general hidden semi-Markov case.
 \code{\link{confintHMM}}, for bootstrap confidence intervals of HMM parameters. \cr
 \code{\link{findmleHMM}}, for fitting Hidden Markov Models.
+\code{\link{register_obsdist}}, for adding custom observation distributions.
 }
 \author{Aimee Cody}
-

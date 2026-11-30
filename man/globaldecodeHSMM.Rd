@@ -9,17 +9,34 @@ using a fitted Hidden Semi-Markov Model (HSMM) via the Viterbi algorithm.
 globaldecodeHSMM(x, M = NA, HSMM, obsdist, dwelldist, shift = FALSE)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
 
 \item{M}{Integer. Maximum dwell time to consider for semi-Markov states. Defaults to \code{min(length(x), 1000)} if \code{NA}.}
 
-\item{HSMM}{A fitted HSMM object (output from \code{findmleHSMM}) containing the estimated model parameters.}
+\item{HSMM}{An object of class \code{"HMMHSMM_HSMM"}, as returned by
+  \code{\link{findmleHSMM}} or \code{\link{findmleHSMMnostarting}}.}
 
-\item{obsdist}{Character string. Observation distribution. Supported distributions: "norm", "pois", "weibull", "zip", "nbinom", "zinb", "exp", "gamma", "lnorm", "gev", "ZInormal", "ZIgamma".}
+\item{obsdist}{Character string naming the observation distribution used
+  to fit \code{HSMM}. Any distribution registered via
+  \code{\link{register_obsdist}} is accepted; call
+  \code{\link{list_obsdists}} to see everything currently available.
+  Fifteen distributions are registered by default: \code{"norm"},
+  \code{"pois"}, \code{"weibull"}, \code{"zip"}, \code{"nbinom"},
+  \code{"zinb"}, \code{"exp"}, \code{"gamma"}, \code{"lnorm"}, \code{"gev"},
+  \code{"ZInormal"}, \code{"ZIgamma"}, \code{"t"}, \code{"logis"}, \code{"bern"}.}
 
-\item{dwelldist}{Character string. Dwell-time distribution. Supported distributions: "pois", "nbinom", "betabinom".}
+\item{dwelldist}{Character string naming the dwell-time distribution used
+  to fit \code{HSMM}. Any distribution registered via
+  \code{\link{register_dwelldist}} is accepted; call
+  \code{\link{list_dwelldists}} to see everything currently available.
+  Five distributions are registered by default: \code{"pois"},
+  \code{"nbinom"}, \code{"geom"}, \code{"gamma"}, \code{"logarithmic"}.}
 
-\item{shift}{Logical character. Whether or not the dwell distribution has been shifted by a shift parameter. Defaults to FALSE.}
+\item{shift}{Logical. Retained for backward compatibility but not
+  currently used: the fitted \code{HSMM}'s own dwell-time shift values
+  (\code{HSMM$dwellparameters$shift}) are always used as-is, regardless of
+  this argument, since they already correctly reflect how the model was
+  fit. Defaults to \code{FALSE}.}
 
 }
 \value{
@@ -68,7 +85,7 @@ head(states)
 \code{\link{generateHSMM}}, for simulating HSMM data.
 \code{\link{localdecodeHSMM}}, for local decoding of HSMM states.
 \code{\link{globaldecodeHMM}}, for global decoding hidden Markov models.
+\code{\link{register_obsdist}} and \code{\link{register_dwelldist}}, for
+adding custom distributions.
 }
 \author{Aimee Cody}
-
-

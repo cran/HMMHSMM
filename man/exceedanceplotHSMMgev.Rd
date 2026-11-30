@@ -15,27 +15,40 @@ exceedanceplotHSMMgev(x, HSMM, threshold, dwelldist, M = NA,
                       verbose = TRUE)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
 
-\item{HSMM}{A fitted HSMM object (output from \code{\link{findmleHSMM}}),
-with state-dependent GEV parameters \code{loc}, \code{scale}, \code{shape}, dwell parameters, and estimated transition probabilities.}
+\item{HSMM}{An object of class \code{"HMMHSMM_HSMM"}, as returned by
+  \code{\link{findmleHSMM}} or \code{\link{findmleHSMMnostarting}}, fitted
+  with \code{obsdist = "gev"}. This function is specific to the GEV
+  distribution; it checks for the presence of \code{loc}, \code{scale},
+  and \code{shape} in \code{HSMM$observationparameters} and raises an
+  error if they are missing.}
 
-\item{threshold}{Numeric. The exceedance threshold. Probabilities of exceeding this value are computed.}
+\item{threshold}{Numeric. A single finite value giving the exceedance threshold. Probabilities of exceeding this value are computed.}
 
-\item{dwelldist}{Character string. The dwell-time distribution used in the HSMM, e.g. \code{"pois"}, \code{"nbinom"}, or \code{"betabinom"}.}
+\item{dwelldist}{Character string naming the dwell-time distribution used
+  to fit \code{HSMM}. Any distribution registered via
+  \code{\link{register_dwelldist}} is accepted; call
+  \code{\link{list_dwelldists}} to see everything currently available.
+  Five distributions are registered by default: \code{"pois"},
+  \code{"nbinom"}, \code{"geom"}, \code{"gamma"}, \code{"logarithmic"}.}
 
-\item{M}{Optional integer. Truncation parameter for dwell-time distribution. Default is \code{NA} (no truncation).}
+\item{M}{Integer, or \code{NA}. Truncation parameter for the dwell-time
+distribution. If \code{NA} (the default), it is set automatically to
+\code{min(1000, length(x))}.}
 
 \item{varcov}{Optional variance–covariance matrix of parameter estimates.
 If \code{NULL}, computed internally via \code{\link{HSMMVarianceMatrix}} with \code{obsdist = "gev"}.}
 
-\item{B}{Integer. Number of bootstrap replicates used for confidence intervals. Default is 10000.}
+\item{B}{Integer. Number of bootstrap replicates used for confidence intervals, a positive integer. Default is 10000.}
 
-\item{level}{Numeric between 0 and 1. Confidence level for intervals. Default is 0.95.}
+\item{level}{Numeric between 0 and 1 (exclusive). Confidence level for intervals. Default is 0.95.}
 
 \item{time_structure}{Optional list describing the time scale.
 Includes \code{unit}, \code{observations_per_unit}, and optionally \code{start_point}, \code{end_point}.
-Supported units: "year", "day", "hour", "week", "month", or \code{"custom"} with \code{conversion_factor} and \code{unit_name}.}
+Supported units: "year", "day", "hour", "week", "month", or \code{"custom"} with \code{conversion_factor} and \code{unit_name}.
+\code{observations_per_unit} is the number of observations in one aggregation period (for example 365 for daily data aggregated to years, or 52.18 for weekly data). If \code{NULL}, weekly data aggregated to years of 52 observations are assumed.
+Each aggregated period is labelled on the time axis: labels count up from \code{start_point} (default 1) in steps of one, or count back from \code{end_point}; if both are given the labels are spaced evenly between them.}
 
 \item{shift}{Logical. If \code{TRUE}, uses shifted dwell-time distributions. Default is \code{FALSE}.}
 
@@ -69,6 +82,7 @@ For each state, the exceedance probability of \code{threshold} is computed from 
 Uncertainty is estimated by parametric bootstrap using draws from a multivariate normal approximation of parameter estimates.
 Observation-level probabilities are aggregated over time periods defined by \code{time_structure} (e.g., years, months, weeks).
 When \code{verbose = TRUE}, progress messages are displayed during computation.
+The number of aggregation periods is \code{floor(length(x) / observations_per_unit)}, so a trailing partial period is dropped; choose \code{observations_per_unit} so that it divides the series length if every observation should be used.
 }
 \examples{
 set.seed(123)
@@ -123,7 +137,6 @@ result <- exceedanceplotHSMMgev(
 \code{\link{generateHSMM}}, for simulating HSMM data.
 \code{\link{globaldecodeHSMM}}, for decoding the most likely state sequence.
 \code{\link{HSMMVarianceMatrix}}, for variance–covariance estimation.
+\code{\link{register_dwelldist}}, for adding custom dwell-time distributions.
 }
 \author{Aimee Cody}
-
-

@@ -10,21 +10,33 @@ generateHMM(n, J, obsdist, obspar, Pi, delta = NULL, seed = NULL)
 \arguments{
 \item{n}{Integer. The number of observations to generate.}
 \item{J}{Integer. The number of hidden states in the model.}
-\item{obsdist}{Character string. The observation distribution. Supported distributions are: "norm", "pois", "weibull", "zip", "nbinom", "zinb", "exp", "gamma", "lnorm", "gev", "ZInormal", "ZIgamma".}
-\item{obspar}{List. Parameters for the observation distribution. Required parameters vary by distribution:
+\item{obsdist}{Character string naming the observation distribution to use.
+  Any distribution registered via \code{\link{register_obsdist}} is
+  accepted; call \code{\link{list_obsdists}} to see everything currently
+  available. Fifteen distributions are registered by default: \code{"norm"},
+  \code{"pois"}, \code{"weibull"}, \code{"zip"}, \code{"nbinom"},
+  \code{"zinb"}, \code{"exp"}, \code{"gamma"}, \code{"lnorm"}, \code{"gev"},
+  \code{"ZInormal"}, \code{"ZIgamma"}, \code{"t"}, \code{"logis"}, \code{"bern"}.}
+\item{obspar}{List. Parameters for the observation distribution. Required
+  parameters depend on \code{obsdist}; for any registered distribution
+  these can be found via \code{names(get_obsdist(obsdist)$params)}. For
+  the fifteen built-in distributions:
   \itemize{
     \item \code{norm}: \code{mean}, \code{sd}
     \item \code{pois}: \code{lambda}
-    \item \code{weibull}: \code{shape}, \code{scale}
-    \item \code{zip}: \code{pi}, \code{lambda}
+    \item \code{weibull}: \code{scale}, \code{shape}
+    \item \code{zip}: \code{lambda}, \code{pi}
     \item \code{nbinom}: \code{size}, \code{mu}
-    \item \code{zinb}: \code{pi}, \code{size}, \code{mu}
+    \item \code{zinb}: \code{size}, \code{pi}, \code{mu}
     \item \code{exp}: \code{rate}
     \item \code{gamma}: \code{shape}, \code{rate}
     \item \code{lnorm}: \code{meanlog}, \code{sdlog}
     \item \code{gev}: \code{loc}, \code{scale}, \code{shape}
-    \item \code{ZInormal}: \code{mean}, \code{sd}, \code{pi}
-    \item \code{ZIgamma}: \code{shape}, \code{rate}, \code{pi}
+    \item \code{ZInormal}: \code{mean}, \code{pi}, \code{sd}
+    \item \code{ZIgamma}: \code{shape}, \code{pi}, \code{rate}
+    \item \code{t}: \code{mu}, \code{sigma}, \code{df}
+    \item \code{logis}: \code{location}, \code{scale}
+    \item \code{bern}: \code{prob}
   }
   Each parameter should be a vector of length \code{J} with values for each state.
 }
@@ -43,7 +55,11 @@ This function simulates data from a Hidden Markov Model where:
   \item Hidden states follow a discrete-time Markov chain with transition matrix \code{Pi}
   \item At each time step, observations are generated from state-dependent distributions
 }
-The function supports multiple observation distributions including normal, Poisson, Weibull, zero-inflated Poisson (ZIP), negative binomial, zero-inflated negative binomial (ZINB), exponential, gamma, log-normal, generalized extreme value (GEV), zero-inflated normal, and zero-inflated gamma.
+Observation distributions are looked up in an internal registry rather than
+hard-coded; the fifteen distributions listed under \code{obsdist} above are
+registered when the package loads, and \code{\link{register_obsdist}} can add
+further distributions (built-in or user-defined) without modifying package
+code.
 The initial state is sampled according to the initial distribution \code{delta}. If \code{delta} is not provided, it is computed as the stationary distribution of the Markov chain defined by \code{Pi}.
 }
 \examples{
@@ -68,8 +84,8 @@ length(sim_data$x)    # number of observations
 }
 \seealso{
 \code{\link{generateHSMM}} for Hidden Semi-Markov Models.
+\code{\link{register_obsdist}} for adding custom observation distributions.
 }
 \author{
-[Aimee Cody]
+Aimee Cody
 }
-

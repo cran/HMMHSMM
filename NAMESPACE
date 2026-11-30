@@ -2,13 +2,13 @@ useDynLib(HMMHSMM, .registration=TRUE)
 
 importFrom(Rcpp, evalCpp)
 
-importFrom(stats, cov.wt, dexp, dgamma, dhyper, dlnorm, dnbinom, dnorm, dpois, dweibull,
+importFrom(stats, cov.wt, dexp, dgamma, dlnorm, dnbinom, dnorm, dpois, dweibull,
            kmeans, nlm, optim, qpois, quantile, rbeta, rbinom, rexp, rgamma, rlnorm,
            rnbinom, rnorm, rpois, runif, rweibull, sd, var, weighted.mean, acf, dgeom,
-           mad, pexp, pgamma, plnorm, plogis, pnbinom, pnorm, ppois, pweibull, qnorm,
-           qt, uniroot,complete.cases)
+           mad, rgeom, pexp, pgamma, plnorm, plogis, pnbinom, pnorm, ppois, pweibull, qnorm,
+           qt, dt, rt, pt, dlogis, rlogis, dbinom, pbinom, uniroot, complete.cases, coef, logLik, nobs, setNames)
 
-importFrom(extRemes, devd, revd, pevd)
+importFrom(extRemes, devd, revd, pevd, qevd)
 
 importFrom(evd, fgev, porder)
 
@@ -46,7 +46,22 @@ export(plotHMMParameters)
 export(plotHSMMParameters)
 export(residualsHMM)
 export(residualsHSMM)
+export(register_obsdist)
+export(get_obsdist)
+export(list_obsdists)
+export(register_dwelldist)
+export(get_dwelldist)
+export(list_dwelldists)
 
-
-
-
+S3method(print, HMMHSMM_HMM)
+S3method(summary, HMMHSMM_HMM)
+S3method(print, summary.HMMHSMM_HMM)
+S3method(logLik, HMMHSMM_HMM)
+S3method(coef, HMMHSMM_HMM)
+S3method(nobs, HMMHSMM_HMM)
+S3method(print, HMMHSMM_HSMM)
+S3method(summary, HMMHSMM_HSMM)
+S3method(print, summary.HMMHSMM_HSMM)
+S3method(logLik, HMMHSMM_HSMM)
+S3method(coef, HMMHSMM_HSMM)
+S3method(nobs, HMMHSMM_HSMM)

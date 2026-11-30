@@ -3,23 +3,33 @@
 \title{Global Decoding for Hidden Markov Models}
 \description{
 Computes the most likely hidden state sequence for a univariate time series
-using a fitted Hidden Markov Model (HMM) via global decoding (Viterbi-style).
+using a fitted Hidden Markov Model (HMM) via global decoding (Viterbi algorithm).
 }
 \usage{
 globaldecodeHMM(x, HMM, obsdist)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
 
-\item{HMM}{A list containing estimated HMM parameters, typically returned by \code{\link{findmleHMM}}. Must include \code{estimate$Pi} and state-dependent observation parameters.}
+\item{HMM}{An object of class \code{"HMMHSMM_HMM"}, as returned by
+  \code{\link{findmleHMM}} or \code{\link{findmleHMMnostarting}}.}
 
-\item{obsdist}{Character string. Observation distribution. Supported distributions: "norm", "pois", "weibull", "zip", "nbinom", "zinb", "exp", "gamma", "lnorm", "gev", "ZInormal", "ZIgamma".}
+\item{obsdist}{Character string naming the observation distribution used
+  to fit \code{HMM}. Any distribution registered via
+  \code{\link{register_obsdist}} is accepted; call
+  \code{\link{list_obsdists}} to see everything currently available.
+  Fifteen distributions are registered by default: \code{"norm"},
+  \code{"pois"}, \code{"weibull"}, \code{"zip"}, \code{"nbinom"},
+  \code{"zinb"}, \code{"exp"}, \code{"gamma"}, \code{"lnorm"}, \code{"gev"},
+  \code{"ZInormal"}, \code{"ZIgamma"}, \code{"t"}, \code{"logis"}, \code{"bern"}.}
 }
 \value{
-\item{states}{Numeric vector. The most likely hidden state at each observation, computed via global decoding.}
+A numeric vector of the same length as \code{x}, giving the single most
+likely hidden state (an integer from \code{1} to the number of states) at
+each time point.
 }
 \details{
-This function implements global decoding for an HMM using the estimated parameters from a fitted model. It calculates the forward probabilities and recursively determines the most probable sequence of hidden states. Global decoding provides the single most likely state sequence, unlike local decoding which gives the most probable state at each time point independently.
+This function implements global decoding for an HMM using the estimated parameters from a fitted model. It calculates the forward probabilities and recursively determines the most probable sequence of hidden states. Global decoding provides the single most likely state sequence, unlike local decoding which gives the most probable state at each time point independently. The initial state distribution is taken to be the stationary distribution of the fitted transition matrix \code{Pi}.
 }
 \examples{
 # Example with 3 states, normal observations
@@ -53,6 +63,6 @@ decoded_states
 \code{\link{generateHMM}}, for simulating HMM data.
 \code{\link{localdecodeHMM}}, for local decoding of an HMM.
 \code{\link{globaldecodeHSMM}}, for global decoding of a hidden semi-Markov model.
+\code{\link{register_obsdist}}, for adding custom observation distributions.
 }
 \author{Aimee Cody}
-

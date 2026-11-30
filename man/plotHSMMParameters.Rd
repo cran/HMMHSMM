@@ -14,34 +14,46 @@ plotHSMMParameters(x, HSMM, obsdist, dwelldist, confint_result = NULL,
                    colors = c("black", "red", "blue", "darkgreen"),
                    save_plot = FALSE, filename = NULL,
                    width = 12, height = 8, dpi = 300,
-                   verbose = TRUE, seed = NULL)
+                   verbose = TRUE, seed = NULL, num.workers = NULL)
 }
 \arguments{
-\item{x}{Numeric vector. The observed data sequence.}
+\item{x}{Numeric vector. The observed data sequence, with at least two observations and no missing or infinite values.}
 
-\item{HSMM}{A fitted HSMM object (typically the output from \code{\link{findmleHSMM}}),
-containing estimated transition probabilities \code{Pi}, initial probabilities \code{delta},
-state-dependent observation parameters \code{observationparameters}, and dwell-time parameters \code{dwellparameters}.}
+\item{HSMM}{An object of class \code{"HMMHSMM_HSMM"}, as returned by
+  \code{\link{findmleHSMM}} or \code{\link{findmleHSMMnostarting}}.}
 
-\item{obsdist}{Character string. Observation distribution. Supported: "norm", "pois", "weibull", "zip", "nbinom", "zinb", "exp", "gamma", "lnorm", "gev", "ZInormal", "ZIgamma".}
+\item{obsdist}{Character string naming the observation distribution used
+  to fit \code{HSMM}. Any distribution registered via
+  \code{\link{register_obsdist}} is accepted; call
+  \code{\link{list_obsdists}} to see everything currently available.
+  Fifteen distributions are registered by default: \code{"norm"},
+  \code{"pois"}, \code{"weibull"}, \code{"zip"}, \code{"nbinom"},
+  \code{"zinb"}, \code{"exp"}, \code{"gamma"}, \code{"lnorm"}, \code{"gev"},
+  \code{"ZInormal"}, \code{"ZIgamma"}, \code{"t"}, \code{"logis"}, \code{"bern"}.}
 
-\item{dwelldist}{Character string. Dwell-time distribution. Supported: "pois", "nbinom", "geom", "betabinom".}
+\item{dwelldist}{Character string naming the dwell-time distribution used
+  to fit \code{HSMM}. Any distribution registered via
+  \code{\link{register_dwelldist}} is accepted; call
+  \code{\link{list_dwelldists}} to see everything currently available.
+  Five distributions are registered by default: \code{"pois"},
+  \code{"nbinom"}, \code{"geom"}, \code{"gamma"}, \code{"logarithmic"}.}
 
 \item{confint_result}{Optional result from \code{\link{confintHSMM}}. If not provided, confidence intervals are computed internally.}
 
-\item{level}{Numeric between 0 and 1. Confidence level for parameter intervals. Default is 0.95.}
+\item{level}{Numeric between 0 and 1 (exclusive). Confidence level for parameter intervals, used only if \code{confint_result} is not supplied. Default is 0.95.}
 
-\item{B}{Integer. Number of bootstrap replicates for confidence intervals if not supplied. Default is 100.}
+\item{B}{Integer. Number of bootstrap replicates for confidence intervals if not supplied, a positive integer. Default is 100.}
 
-\item{M}{Integer. Maximum dwell time used in decoding. Defaults to \code{min(1000, length(x))} if \code{NA}.}
+\item{M}{Integer. Maximum dwell time used in decoding and in the bootstrap refits, or \code{NA}. Defaults to \code{min(1000, length(x))} if \code{NA}.}
 
 \item{include_dwell}{Logical. If \code{TRUE}, the dwell parameters will also be plotted through time. Default is \code{FALSE}.}
 
-\item{shift}{Logical. If \code{TRUE}, fits shifted dwell-time distributions. Default is \code{FALSE}.}
+\item{shift}{Logical. Passed to \code{\link{confintHSMM}} when the confidence intervals are computed internally: if \code{TRUE}, the dwell-time shift is treated as a user-specified parameter when simulating and refitting. It has no effect on decoding, which always uses the shift values stored in \code{HSMM}, nor when \code{confint_result} is supplied. Default is \code{FALSE}.}
 
 \item{time_structure}{Optional list specifying the time scale.
 Must include \code{unit}, \code{observations_per_unit}, and optionally \code{start_point}, \code{end_point}.
-Supports calendar units ("day", "year", "hour") or custom scaling.}
+Supports calendar units ("day", "year", "hour") or custom scaling.
+The time axis runs from \code{start_point} to \code{end_point}. If only one of them is given the other is derived from the number of observations and \code{observations_per_unit}; if neither is given the axis starts at 0.}
 
 \item{plot_title}{Character string. Title for the full plot layout. Default is "HSMM Parameters Over Time".}
 
@@ -64,6 +76,11 @@ Supports calendar units ("day", "year", "hour") or custom scaling.}
 \item{verbose}{Logical. If \code{TRUE}, progress messages are printed to the console. Default is \code{TRUE}.}
 
 \item{seed}{Integer or \code{NULL}. Random seed for reproducibility. Default is \code{NULL}.}
+
+\item{num.workers}{Integer or \code{NULL}. Passed through to
+  \code{\link{confintHSMM}} when \code{confint_result} is not supplied,
+  controlling the number of parallel worker processes used for the
+  bootstrap; see \code{\link{confintHSMM}} for details. Default is \code{NULL}.}
 }
 \value{
 Invisibly returns a list containing:
@@ -129,6 +146,7 @@ result_silent <- plotHSMMParameters(x = sim$x, HSMM = HSMM_fit,
 \code{\link{generateHSMM}}, for simulating HSMM data.
 \code{\link{globaldecodeHSMM}}, for decoding the most likely state sequence.
 \code{\link{confintHSMM}}, for bootstrap confidence intervals of HSMM parameters.
+\code{\link{register_obsdist}} and \code{\link{register_dwelldist}}, for
+adding custom distributions.
 }
 \author{Aimee Cody}
-
